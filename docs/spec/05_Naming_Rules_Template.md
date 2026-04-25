@@ -132,6 +132,16 @@ Every deployable resource must encode its target environment in the name. This p
 
 **Rule**: No resource name is valid without an environment indicator.
 
+### 2.5 Delivery Artifact Principle
+
+Names for branches, pull requests, commits, build artifacts, and generated
+reports must be traceable to scope, environment, and ownership. Delivery
+artifacts are part of the engineering system and must follow explicit rules,
+not improvised conventions.
+
+**Rule**: A reviewer must identify change scope, environment, and owning area
+from the artifact name or title alone.
+
 ---
 
 ## 3. Resource Naming Rules
@@ -431,6 +441,67 @@ Resources missing required tags must:
 1. Be rejected by the CI/CD pipeline during `terraform plan`.
 2. Trigger an alert to the `#platform-alerts` Slack channel if detected in an existing environment.
 3. Be remediated within 5 business days of detection.
+
+## 5.4 Branch, Commit, and PR Naming Standards
+
+<!-- INSTRUCTION: These rules extend naming discipline into the development
+     workflow. Adjust prefixes only if your organization already has a stricter
+     standard. -->
+
+### Branch Names
+
+**Pattern**:
+```text
+{type}/{scope-or-issue}-{short-description}
+```
+
+**Allowed `type` values**:
+- `feature`
+- `bugfix`
+- `refactor`
+- `chore`
+- `docs`
+- `infra`
+
+**Examples**:
+- `feature/2134-loadforge-auth`
+- `bugfix/2188-worker-dispatch-timeout`
+- `docs/testing-tools-gap-analysis`
+
+### Commit Messages
+
+**Pattern**:
+```text
+{type}({scope}): {description}
+```
+
+**Examples**:
+- `feat(master): add worker lease tracking`
+- `fix(worker): stop duplicate execution start`
+- `docs(spec): add environment governance rules`
+
+### Pull Request Titles
+
+**Pattern**:
+```text
+[{area}] {change summary}
+```
+
+**Examples**:
+- `[spec] add delivery and environment governance rules`
+- `[master] harden worker dispatch flow`
+- `[infra] add staging promotion blockers`
+
+### Generated Artifact Names
+
+Artifacts such as test reports, benchmark outputs, generated scripts, and
+deployment bundles should include project, environment, and timestamp or
+version identifier.
+
+**Pattern**:
+```text
+{project}-{env}-{artifact-type}-{version-or-date}
+```
 
 ---
 

@@ -546,6 +546,82 @@ standards.]
 | [Resource 3 - e.g., RDS Instance] | ❌ | ✅ | ✅ | ✅ |
 | [Resource 4 - e.g., Auto-Scaling] | ❌ | ❌ | ✅ | ✅ |
 
+### 1.7 Development Governance 🔴 **CRITICAL**
+
+<!-- INSTRUCTION: This section defines mandatory engineering rules for how
+     implementation work is executed. These are not optional team preferences.
+     If your repository already has stricter rules, copy them here verbatim. -->
+
+#### FR-1.7.1: Spec-Driven Development
+
+Implementation MUST start from approved specifications rather than ad-hoc
+chat instructions or PR descriptions. The approved GAP / Requirements / FIP /
+Task List documents define the authoritative scope, acceptance criteria,
+constraints, and rollout expectations.
+
+**Acceptance Criteria**:
+
+- [ ] Implementation work references the approved spec document paths in the PR
+- [ ] Requirement IDs are traceable to implementation tasks and review comments
+- [ ] No code is merged if required spec sections are missing, stale, or contradicted by the implementation
+- [ ] Scope changes update the relevant spec before or with the code change
+
+#### FR-1.7.2: AI-Assisted Development Controls
+
+When AI is used for delivery, the filled specification documents MUST be the
+primary prompt source. AI-generated output MUST be reviewed against explicit
+requirement IDs, risk statements, and environment rules defined in the spec set.
+
+**Acceptance Criteria**:
+
+- [ ] Approved spec documents are included as the primary AI input context
+- [ ] AI-generated code is reviewed line-by-line against requirement and task IDs
+- [ ] AI is not allowed to silently broaden scope beyond the approved spec
+- [ ] Any AI-generated deviation is documented in the PR under "Spec Variance"
+
+#### FR-1.7.3: Branch, Commit, and PR Standards
+
+All implementation branches, commits, and pull requests MUST follow a
+consistent format so that engineering history is searchable and audit-friendly.
+
+**Acceptance Criteria**:
+
+- [ ] Branch names follow `type/issue-or-scope-short-description`
+- [ ] Commit messages follow conventional commit format
+- [ ] PR title follows the agreed change type and scope convention
+- [ ] PR description includes linked spec paths, testing evidence, risk summary, and rollback summary
+
+### 1.8 Delivery and Review Workflow 🔴 **CRITICAL**
+
+<!-- INSTRUCTION: This section defines the required review and approval flow.
+     Adjust the review count only if your organization has a stricter policy. -->
+
+#### FR-1.8.1: Minimum Review Requirements
+
+Every production-relevant or shared-platform change MUST be reviewed by at
+least two reviewers before merge. High-risk changes require one domain owner
+and one non-author reviewer.
+
+**Acceptance Criteria**:
+
+- [ ] Minimum two reviewers approve critical or high-risk changes
+- [ ] At least one reviewer is a domain owner for the affected area
+- [ ] The author is not counted toward the minimum reviewer count
+- [ ] Review comments map back to requirement IDs, task IDs, or blocker rules
+
+#### FR-1.8.2: Review Checklist Enforcement
+
+Code review MUST validate implementation against the spec rather than rely on
+subjective impressions. Reviewers must check completeness, deviations, tests,
+and environment impact before approval.
+
+**Acceptance Criteria**:
+
+- [ ] Review explicitly confirms implemented requirements
+- [ ] Review explicitly calls out omitted or deferred requirements
+- [ ] Review verifies tests, rollout plan, and rollback plan
+- [ ] Review verifies environment-specific impact and configuration changes
+
 ---
 
 ## Section 2: Non-Functional Requirements
@@ -673,6 +749,60 @@ standards.]
 - Dev environment MUST auto-deploy on merge to [BRANCH_NAME]
 - Staging environment MUST require plan review before apply
 - Prod environment MUST require manual approval before apply
+
+### 2.7 Engineering Process
+
+<!-- INSTRUCTION: These requirements describe how engineering work is
+     conducted, validated, and promoted. They are especially important for
+     teams using AI-assisted implementation or automated delivery. -->
+
+#### Development Process
+
+- Work MUST follow the path `GAP -> Requirements -> FIP -> Task List -> Code -> Review -> Merge`
+- Tasks MUST be executed in dependency order; blocked tasks MUST be escalated within [ESCALATION_SLA]
+- Changes MUST remain within the approved scope unless the corresponding spec is updated
+- Every merged change MUST include evidence of validation appropriate to the change type
+
+#### Review Process
+
+- Critical or high-risk changes MUST receive at least 2 approvals
+- Review comments MUST reference requirement IDs, task IDs, or blocker IDs where applicable
+- Review-only requests MUST validate code against specs without introducing unapproved implementation
+- Unresolved critical review findings MUST block merge
+
+#### AI Usage Process
+
+- Filled spec documents MUST be the primary source when prompting AI
+- AI-generated code MUST be reviewed using the same standards as human-authored code
+- AI-generated code MUST not be merged without human review and test evidence
+- Prompt inputs, key constraints, and accepted variances SHOULD be summarized in the PR
+
+### 2.8 Environment Governance
+
+<!-- INSTRUCTION: Define what each environment is for, what is permitted there,
+     and what controls apply. Adjust environment names to your actual pipeline. -->
+
+#### Environment Roles
+
+- `local` MUST be used for individual development, debugging, and rapid iteration
+- `dev` MUST be used for shared integration validation and early smoke tests
+- `test` MUST be used for regression, API contract, and cross-component validation
+- `staging` MUST mirror production-critical behavior as closely as practical
+- `prod` MUST only receive changes that passed all lower-environment gates
+
+#### Environment Restrictions
+
+- Production secrets MUST never be used in `local`, `dev`, or `test`
+- Test data and mock dependencies MUST be used outside `prod` unless explicitly approved
+- Direct manual edits in `staging` and `prod` are prohibited unless incident response requires it
+- Cross-environment access MUST be blocked unless explicitly documented and approved
+
+#### Environment Promotion
+
+- A failed validation in any environment MUST block promotion to the next environment
+- Emergency hotfix promotion rules MUST be documented before the change is executed
+- Environment-specific configuration MUST be versioned and reviewable
+- Rollback steps MUST exist before promotion into `staging` or `prod`
 
 ---
 
@@ -905,6 +1035,9 @@ infrastructure/terraform/[MODULE_NAME]/
 - [ ] Incident response guide for infrastructure failures
 - [ ] Scaling operations guide (manual scale-up/down)
 - [ ] Deployment rollback procedure
+- [ ] Development workflow guide (branch, commit, PR, review rules)
+- [ ] Environment usage guide (`local`, `dev`, `test`, `staging`, `prod`)
+- [ ] AI-assisted delivery guide (prompt source, variance handling, review expectations)
 
 ---
 

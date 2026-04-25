@@ -142,6 +142,8 @@ environments is prohibited unless an explicit exception is approved by
 1. No change may be promoted to `staging` without a passing test run in `test`.
 2. No change may be promoted to `prod` without a successful deployment to `staging`.
 3. Hotfixes follow the path `dev -> staging -> prod` but require a PIR (Post-Incident Review) within [SLA_HOURS] hours.
+4. No promotion may proceed if the required spec documents for that scenario are missing or unapproved.
+5. Production-impacting changes require a documented rollback path before promotion starts.
 <!-- INSTRUCTION: Adjust hotfix rules. Some organizations allow
      hotfixes to go directly to staging, others require a full path.
      Specify the SLA for post-incident review. -->
@@ -311,12 +313,15 @@ Phase 1 (Foundation)         Phase 2 (Compute)          Phase 3 (Routing)
 | CloudWatch Log Groups | [TEAM_OWNER] | [APPROVAL_PROCESS] | Logging for all services |
 | ECR Registry | [TEAM_OWNER] | [APPROVAL_PROCESS] | Image storage for all container services |
 | Route53 Hosted Zone | [TEAM_OWNER] | [APPROVAL_PROCESS] | DNS for all services |
+| CI/CD Pipeline | [TEAM_OWNER] | [APPROVAL_PROCESS] | All deployments and review gates |
+| Shared Spec Baseline | [TEAM_OWNER] | [APPROVAL_PROCESS] | All teams using AI/spec-driven delivery |
 
 **Rules:**
 
 1. Changes to shared infrastructure require a minimum of [APPROVER_COUNT] approvals.
 2. Shared resource changes must be deployed during the designated maintenance window: [MAINTENANCE_WINDOW].
 3. Rollback plans must be documented before any shared resource change is applied.
+4. Shared pipeline or governance changes must update the corresponding spec documents in the same PR.
 <!-- INSTRUCTION: Specify the number of required approvals and the
      maintenance window. If the organization does not have a fixed
      maintenance window, state "Change freeze periods only" or
@@ -391,7 +396,10 @@ Phase 1 (Foundation)         Phase 2 (Compute)          Phase 3 (Routing)
 | HB-004 | ACM certificate is expired or pending validation | `aws acm describe-certificate` | Re-issue or re-validate certificate |
 | HB-005 | ECS task definition uses privileged container in prod | `checkov` scan | Remove `privileged = true` |
 | HB-006 | Database migration contains irreversible data loss (DROP TABLE) | Migration review script | Add reversible migration; peer review |
-| HB-007 | [CUSTOM_BLOCKER] | [DETECTION_METHOD] | [RESOLUTION_STEPS] |
+| HB-007 | Required spec documents are missing, stale, or not approved for the selected scenario | Spec review checklist | Update / approve spec before deployment |
+| HB-008 | Required reviewer count is not met for critical or production-impacting change | PR review state | Obtain required approvals before merge |
+| HB-009 | Rollback path is missing for staging or prod promotion | Release checklist | Document and validate rollback before promotion |
+| HB-010 | [CUSTOM_BLOCKER] | [DETECTION_METHOD] | [RESOLUTION_STEPS] |
 
 <!-- INSTRUCTION: Add project-specific hard blockers. Keep the
      detection method concrete (tool name, command, or check).
@@ -411,7 +419,8 @@ Phase 1 (Foundation)         Phase 2 (Compute)          Phase 3 (Routing)
 | SB-003 | No smoke tests defined for new resource | Test framework | Add smoke test to pipeline | Warn |
 | SB-004 | Resource tagging is incomplete (missing required tags) | `tfsec` / custom script | Add missing tags | Warn + ticket |
 | SB-005 | Log retention period is not set or exceeds 365 days | `checkov` scan | Set appropriate retention | Warn |
-| SB-006 | [CUSTOM_SOFT_BLOCKER] | [DETECTION_METHOD] | [RESOLUTION_STEPS] | [DEFAULT_ACTION] |
+| SB-006 | PR description does not link spec paths, test evidence, or rollback note | PR template check | Update PR metadata | Warn + require ack |
+| SB-007 | [CUSTOM_SOFT_BLOCKER] | [DETECTION_METHOD] | [RESOLUTION_STEPS] | [DEFAULT_ACTION] |
 
 ### 5.3 Environment-Specific Blockers
 
@@ -509,6 +518,10 @@ Phase 1 (Foundation)         Phase 2 (Compute)          Phase 3 (Routing)
 - [ ] Rollback plan is documented and tested
 - [ ] Deployment is scheduled within the approved maintenance window
 - [ ] Stakeholders have been notified of the deployment window
+- [ ] Approved spec documents for the selected scenario are linked in the PR or change request
+- [ ] Required reviewer count has been satisfied for this change type
+- [ ] Environment-specific configuration changes have been reviewed
+- [ ] AI-generated changes, if any, were reviewed against requirement and task IDs
 
 ### 7.2 Post-Deployment Validation
 
@@ -558,6 +571,7 @@ Phase 1 (Foundation)         Phase 2 (Compute)          Phase 3 (Routing)
 - [ ] CloudWatch alarms have returned to normal state
 - [ ] Incident ticket has been created with root cause summary
 - [ ] Post-mortem meeting is scheduled within [POSTMORTEM_SLA] hours
+- [ ] Any spec variance discovered during deployment has been documented for follow-up
 
 ---
 

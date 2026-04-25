@@ -87,6 +87,27 @@
 | [Decision 4: e.g., Auth Mechanism] | [Option A, Option B] | [Selected Option] | [Why this was chosen over alternatives] |
 | [Decision 5: e.g., Deployment Strategy] | [Option A, Option B] | [Selected Option] | [Why this was chosen over alternatives] |
 
+### Spec Traceability and Delivery Mode
+
+<!-- INSTRUCTION: This section makes the FIP executable for both human and
+     AI-assisted implementation. Every meaningful scope item should map to a
+     source spec and downstream validation artifact. -->
+
+| Source Spec | Required? | Used For | Traceability Output |
+|-------------|-----------|----------|---------------------|
+| GAP Analysis | Yes | Scope boundary, gap prioritization, risk framing | Linked in PR and review |
+| Requirements | Yes | Functional and non-functional requirements | Requirement IDs in code/review |
+| Task List | Yes | Execution order and checkpoints | Task IDs in commits / status |
+| Failure Patterns | Conditional | Hardening, troubleshooting, rollback preparation | Runbook / test case updates |
+| Dependency Rules | Conditional | Promotion, approval, and environment blockers | Deployment checklist |
+
+**Delivery Rules**:
+
+1. Filled spec documents are the primary implementation prompt for AI-assisted coding.
+2. The FIP must identify any approved variance from source specs before implementation begins.
+3. Reviewers must validate the implementation against source spec IDs, not only against the diff.
+4. If scope changes during implementation, update the relevant spec documents before approval.
+
 ### Risk Assessment Summary
 
 <!-- INSTRUCTION: Provide a quick-glance view of the top risks. These
@@ -626,6 +647,17 @@ stateDiagram-v2
      as the project plan that engineering leadership can track
      progress against. -->
 
+### Implementation Workflow Rules
+
+<!-- INSTRUCTION: Keep these rules aligned with the Task List and Dependency
+     Rules documents. These are mandatory process constraints, not examples. -->
+
+1. Work must proceed in the order `approved spec -> implementation -> validation -> review -> merge -> promotion`.
+2. No implementation task may begin until the corresponding requirement or design decision is documented.
+3. Every task must identify affected files, validation method, and rollback note before it is marked complete.
+4. AI-assisted implementation must retain explicit traceability to requirement IDs, task IDs, and risk items.
+5. High-risk changes require at least two reviewers before merge and must not bypass the rollout plan.
+
 ### Phase 1: [Phase Name - e.g., Foundation / Infrastructure Setup]
 
 <!-- INSTRUCTION: The first phase typically covers infrastructure
@@ -711,6 +743,18 @@ graph LR
 <!-- INSTRUCTION: Account for parallel work when estimating timeline.
      Total effort days ≠ calendar days due to parallelization. -->
 
+### Development Standards Checklist
+
+<!-- INSTRUCTION: Validate these standards before moving from design to active
+     implementation. Add stack-specific checks as needed. -->
+
+- [ ] Branch naming follows team convention
+- [ ] Commit message convention is defined for this change
+- [ ] Required spec documents are approved or explicitly marked draft-only
+- [ ] File ownership boundaries are clear for each implementation task
+- [ ] Test expectations are defined before coding begins
+- [ ] Rollback expectation is defined before rollout work begins
+
 ---
 
 ## Section 7: Testing Strategy
@@ -788,6 +832,18 @@ graph LR
 | [Component 3] | ✅ / ❌ | ✅ / ❌ | ✅ / ❌ | ✅ / ❌ |
 | [API Layer] | ✅ / ❌ | ✅ / ❌ | ✅ / ❌ | ✅ / ❌ |
 | [Data Layer] | ✅ / ❌ | ✅ / ❌ | ✅ / ❌ | ✅ / ❌ |
+
+### Review Verification Rules
+
+<!-- INSTRUCTION: This section prevents review from becoming subjective or
+     incomplete. Review comments should prove that the implementation matches
+     the approved spec set. -->
+
+1. Reviewers must verify each critical requirement against code or validation evidence.
+2. Reviewers must explicitly call out any requirement not implemented in this change.
+3. Review must confirm that tests match the declared scope of change.
+4. Review must confirm that environment-specific risks and rollback steps are still valid.
+5. AI-generated code must be reviewed using the same checklist as human-authored code.
 
 ---
 
@@ -920,6 +976,14 @@ graph LR
 | 2 | [e.g., Test / Staging] | [e.g., Dev validation complete, integration tests pass] | [e.g., Full E2E suite, performance baseline] | [e.g., 2-3 days] |
 | 3 | [e.g., Prod Canary 10%] | [e.g., Staging sign-off, dashboards ready] | [e.g., Error rate < 0.1%, latency within targets] | [e.g., 24 hours] |
 | 4 | [e.g., Prod Full 100%] | [e.g., Canary metrics healthy for 24h] | [e.g., Sustained error rates, business metrics] | [e.g., Permanent] |
+
+### Environment Promotion Rules
+
+1. `local` and `dev` may be used for active development and debugging only.
+2. `test` is the minimum environment for regression and integration sign-off.
+3. `staging` must be treated as the final pre-production gate and must not rely on local-only assumptions.
+4. `prod` promotion requires all lower-environment validations, required approvals, and a documented rollback path.
+5. Emergency exceptions must be recorded in the PR and linked incident or approval record.
 
 ### Rollback Strategy
 

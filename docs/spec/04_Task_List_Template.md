@@ -74,6 +74,12 @@
 <!-- INSTRUCTION: Remove this rule if automated testing is not required. -->
 7. Deploy to environments in order: dev -> test -> staging -> prod
 <!-- INSTRUCTION: Remove for single-environment projects. NEVER skip environments. -->
+8. Use approved spec documents as the task authority; if code and spec diverge, update the spec or stop execution
+<!-- INSTRUCTION: Prevent implementation drift and undocumented scope creep. -->
+9. AI-assisted implementation must reference requirement IDs and task IDs in review notes or PR description
+<!-- INSTRUCTION: Keep AI-generated work auditable and reviewable. -->
+10. Critical or high-risk tasks require at least two reviewers before merge or promotion
+<!-- INSTRUCTION: Raise the bar for shared infrastructure, security, and production-impacting changes. -->
 
 ---
 
@@ -108,6 +114,15 @@
 <!-- INSTRUCTION: Nice-to-have, deferrable without impacting delivery.
      Example: Performance optimization, cosmetic improvements. -->
 
+## Scenario Selection Rules
+<!-- INSTRUCTION: Choose the appropriate spec combination before executing work. -->
+
+- New feature: GAP + Requirements + FIP + Task List
+- Hardening / bug fix: GAP + FIP + Failure Patterns
+- Infrastructure / DevOps change: GAP + Requirements + Dependency Rules + Task List
+- Naming / governance update: Naming Rules + Dependency Rules + Task List
+- Review-only: Relevant approved spec documents only; no code generation
+
 ---
 
 <!-- INSTRUCTION: PHASE STRUCTURE GUIDANCE
@@ -127,6 +142,14 @@
      Typical tasks: environment provisioning, tool installation, dependency
      setup, documentation review, baseline configuration. All Phase 0 tasks
      should be COMPLETED before Phase 1 begins. -->
+
+### Mandatory Phase 0 Gates
+
+- [ ] Required spec documents exist and are linked in Project Information
+- [ ] Environment target (`local`, `dev`, `test`, `staging`, `prod`) is explicitly declared
+- [ ] Review model is declared, including whether 2-approval rule applies
+- [ ] AI usage mode is declared: disabled / assistive / primary drafting
+- [ ] Rollback owner and validation owner are identified
 
 ### Task 0.1: [Environment Setup Task Title]
 **Status**: PENDING
@@ -830,6 +853,24 @@ git push origin [BRANCH_NAME]
 ```
 <!-- INSTRUCTION: Replace [BRANCH_NAME] with actual branch from Project
      Information section for team consistency. -->
+
+### PR Workflow
+```bash
+# Before opening PR
+[run-required-tests]
+[collect-validation-evidence]
+# Open PR with linked spec paths, requirement IDs, risk summary, rollback summary
+[open-pr-command-or-url]
+```
+
+### Review Workflow
+```bash
+# Reviewer checklist
+# 1. Map diff to requirement IDs / task IDs
+# 2. Verify tests and environment impact
+# 3. Confirm rollback path exists
+# 4. Record deviations as explicit review comments
+```
 
 ---
 
